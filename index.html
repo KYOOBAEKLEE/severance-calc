@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퇴직금 계산기 2027 · 평균임금·상여금·연차수당 반영 (입사일·퇴사일로 바로 계산)</title>
+<meta name="description" content="입사일, 퇴사일, 월급만 넣으면 퇴직금을 바로 계산합니다. 3개월 평균임금, 연간 상여금·연차수당 가산, 재직일수 비례, 1년 미만 지급 대상 여부까지 무료로 확인하세요.">
+<link rel="canonical" href="https://kyoobaeklee.github.io/severance-calc/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="퇴직금 계산기 — 평균임금·상여금·연차수당 반영">
+<meta property="og:description" content="입사일·퇴사일·월급만 넣으면 퇴직금이 바로 나옵니다.">
+<meta property="og:url" content="https://kyoobaeklee.github.io/severance-calc/">
+<meta property="og:locale" content="ko_KR">
+<style>
+  :root { --c:#1f6feb; --bg:#f6f8fa; --warn:#cf222e; --ok:#1a7f37; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:#1f2328; line-height:1.6; }
+  main { max-width:640px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 4px; }
+  h2 { font-size:1.15rem; margin-top:32px; }
+  .card { background:#fff; border:1px solid #d0d7de; border-radius:12px; padding:16px; margin:16px 0; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input[type=number] { width:100%; font-size:1.1rem; padding:10px; border:1px solid #d0d7de; border-radius:8px; }
+  .row { display:flex; gap:8px; }
+  .row > div { flex:1; }
+  button { font-size:.9rem; padding:6px 10px; margin:6px 6px 0 0; border:1px solid var(--c); color:var(--c); background:#fff; border-radius:16px; cursor:pointer; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; }
+  td { padding:8px 4px; border-bottom:1px solid #eaeef2; }
+  td:last-child { text-align:right; font-weight:600; }
+  tr.big td { font-size:1.2rem; color:var(--c); }
+  .msg { margin-top:10px; font-weight:600; }
+  .warn { color:var(--warn); } .ok { color:var(--ok); }
+  .sub { color:#59636e; font-size:.9rem; }
+  footer { color:#59636e; font-size:.85rem; margin:32px 0; }
+</style>
+<style>input[type=date]{width:100%;font-size:1.1rem;padding:9px;border:1px solid #d0d7de;border-radius:8px;} a.next{display:block;background:#fff;border:1px solid #1f6feb;border-radius:12px;padding:12px 16px;margin:8px 0;color:#1f6feb;font-weight:600;text-decoration:none}</style>
+</head>
+<body>
+<main>
+<h1>퇴직금 계산기</h1>
+<p class="sub">입사일·퇴사일·월급만 넣으면 법정 퇴직금(세전)을 계산합니다. 상여금과 연차수당도 넣을 수 있습니다.</p>
+
+<section class="card" aria-label="퇴직금 계산">
+  <div class="row">
+    <div><label for="join">입사일</label><input id="join" type="date" value="2024-01-02"></div>
+    <div><label for="last">마지막 근무일</label><input id="last" type="date" value="2026-12-31"></div>
+  </div>
+  <label for="pay">최근 3개월 월 평균 급여 (세전, 원)</label>
+  <input id="pay" type="number" inputmode="numeric" min="0" step="10000" value="3000000">
+  <p class="sub">기본급 + 매달 받는 수당(식대·연장수당 포함). 세금 떼기 전 금액.</p>
+  <div class="row">
+    <div><label for="bonus">연간 상여금 (원)</label><input id="bonus" type="number" inputmode="numeric" min="0" step="10000" value="0"></div>
+    <div><label for="leave">연간 연차수당 (원)</label><input id="leave" type="number" inputmode="numeric" min="0" step="10000" value="0"></div>
+  </div>
+  <table id="out"></table>
+  <div id="msg" class="msg"></div>
+</section>
+
+<a class="next" href="https://kyoobaeklee.github.io/salary-calc/">이직한다면 → 2027 연봉 실수령액 계산기 (국민연금 10% 반영)</a>
+<a class="next" href="https://kyoobaeklee.github.io/alba-calc/">알바라면 → 2027 주휴수당·알바 월급 계산기</a>
+
+<article>
+<h2>퇴직금은 누가 받나요?</h2>
+<p>근로자퇴직급여 보장법에 따라 <b>같은 회사에서 1년 이상 일하고, 4주 평균 주 15시간 이상</b> 일한 근로자는 정규직·계약직·아르바이트 구분 없이 퇴직금을 받습니다. 5인 미만 사업장도 마찬가지입니다. 1년에서 하루라도 모자라면 법정 퇴직금이 생기지 않으므로, 이 계산기는 재직일수가 365일 미만이면 지급 대상이 아니라고 알려 줍니다. 회사는 퇴직일로부터 14일 안에 퇴직금을 줘야 하고, 늦어지면 지연이자가 붙습니다.</p>
+
+<h2>계산 방법</h2>
+<p><b>퇴직금 = 1일 평균임금 × 30일 × (재직일수 ÷ 365)</b> 입니다. 즉 1년 일할 때마다 평균임금 30일분, 대략 한 달 치 월급이 쌓입니다.</p>
+<p><b>1일 평균임금 = 퇴직 전 3개월 동안 받은 임금 총액 ÷ 그 3개월의 달력상 일수</b> 입니다. 3개월의 일수는 89일에서 92일 사이라서, 같은 월급이라도 퇴직일에 따라 결과가 조금 달라집니다. 예를 들어 12월 31일까지 일하고 나가면 10월 1일부터 12월 31일까지 92일로 나누고, 2월 말까지 일하면 2월이 짧아서 90일 정도로 나눕니다.</p>
+<p>임금 총액에는 3개월 치 월급에 더해 <b>연간 상여금의 3/12</b>과 <b>전년도 연차를 못 써서 받은 연차수당의 3/12</b>을 넣습니다. 예를 들어 상여금이 1년에 600만 원이면 150만 원이 3개월 임금에 더해집니다. 실비 성격의 출장비나 경조사비는 넣지 않습니다.</p>
+<p>퇴직일은 <b>마지막으로 일한 날의 다음 날</b>입니다. 12월 31일까지 근무했다면 퇴직일은 1월 1일이고, 재직일수는 입사일부터 12월 31일까지 날수입니다. 이 계산기는 마지막 근무일을 넣으면 퇴직일을 자동으로 계산합니다.</p>
+<p>평균임금이 통상임금(정해진 기본급과 고정수당을 시급·일급으로 나눈 금액)보다 적으면 통상임금으로 계산해야 합니다. 휴직이나 병가로 최근 3개월 급여가 크게 줄었다면 그 기간을 빼고 계산하므로, 이런 경우에는 고용노동부 퇴직금 계산기나 노무사 상담으로 다시 확인하세요.</p>
+
+<h2>자주 묻는 질문</h2>
+<p><b>Q. 퇴직금에도 세금이 붙나요?</b><br>네. 퇴직소득세가 붙지만 근속연수 공제와 환산 과정 때문에 일반 소득보다 세율이 훨씬 낮습니다. 이 계산기는 세전 금액을 보여 줍니다. IRP 계좌로 받으면 퇴직소득세를 바로 떼지 않고 나중에 연금으로 받을 때 줄여서 낼 수 있습니다.</p>
+<p><b>Q. 퇴직연금(DC형)에 가입돼 있으면요?</b><br>DB형은 이 계산식과 같은 금액을 받습니다. DC형은 회사가 매년 연봉의 1/12 이상을 적립하고 운용 결과에 따라 금액이 달라지므로 이 계산 결과와 다를 수 있습니다.</p>
+<p><b>Q. 마지막 달에 월급이 깎였는데 손해인가요?</b><br>퇴직 직전에 일부러 임금을 낮추거나, 결근이 많아 평균임금이 크게 줄어든 경우에는 법이 정한 보정 규칙이 있습니다. 평소 월급을 기준으로 계산해 보고 차이가 크면 회사에 근거를 요청하세요.</p>
+</article>
+
+<footer>
+  기준: 근로자퇴직급여 보장법 제8조, 근로기준법 제2조(평균임금). 이 계산기는 참고용이며 실제 지급액은 임금 구성, 휴직 기간, 퇴직연금 형태에 따라 다를 수 있습니다.
+</footer>
+</main>
+<img src="https://hits.sh/kyoobaeklee.github.io/severance-calc.svg" alt="" width="1" height="1" style="position:absolute;left:-9999px">
+<script src="sev.js"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var won = function (n) { return Math.round(n).toLocaleString('ko-KR') + '원'; };
+var iso = function (t) { return new Date(t).toISOString().slice(0, 10); };
+function render() {
+  var out = $('out'), msg = $('msg');
+  if (!$('join').value || !$('last').value || !(+$('pay').value > 0)) { out.innerHTML = ''; msg.textContent = '입사일, 마지막 근무일, 월급을 입력하세요.'; msg.className = 'msg warn'; return; }
+  var leave = iso(d($('last').value) + 86400000);
+  if (d(leave) <= d($('join').value)) { out.innerHTML = ''; msg.textContent = '마지막 근무일이 입사일보다 앞섭니다.'; msg.className = 'msg warn'; return; }
+  var r = calcSeverance({ join: $('join').value, leave: leave, monthPay: +$('pay').value, bonus: +$('bonus').value, leavePay: +$('leave').value });
+  var y = Math.floor(r.serviceDays / 365), rest = r.serviceDays % 365;
+  var rows = [
+    ['퇴직일 (마지막 근무 다음 날)', leave],
+    ['재직일수', r.serviceDays.toLocaleString() + '일 (약 ' + y + '년 ' + rest + '일)'],
+    ['평균임금 산정 기간', iso(minus3Months(d(leave))) + ' ~ ' + iso(d(leave) - 86400000) + ' (' + r.periodDays + '일)'],
+    ['3개월 임금 총액', won(r.wages3m)],
+    ['1일 평균임금', (Math.round(r.avgDaily * 100) / 100).toLocaleString('ko-KR') + '원'],
+    ['예상 퇴직금 (세전)', r.eligible ? won(r.severance) : '대상 아님', 'big']
+  ];
+  out.innerHTML = rows.map(function (x) { return '<tr' + (x[2] ? ' class="big"' : '') + '><td>' + x[0] + '</td><td>' + x[1] + '</td></tr>'; }).join('');
+  if (r.eligible) { msg.textContent = '1년 근속마다 평균임금 30일분이 쌓입니다. 주 15시간 이상 근무했다면 지급 대상입니다.'; msg.className = 'msg ok'; }
+  else { msg.textContent = '재직일수가 365일 미만이라 법정 퇴직금 대상이 아닙니다. 1년을 채우려면 ' + (365 - r.serviceDays) + '일 더 근무해야 합니다.'; msg.className = 'msg warn'; }
+}
+['join', 'last', 'pay', 'bonus', 'leave'].forEach(function (id) { $(id).addEventListener('input', render); });
+render();
+</script>
+</body>
+</html>
